@@ -1,4 +1,4 @@
-#include "backends/NvidiaBackend.h"
+#include "adapters/backends/NvidiaBackend.h"
 
 #include <QLibrary>
 #include <QTest>

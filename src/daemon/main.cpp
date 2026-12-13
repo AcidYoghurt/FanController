@@ -1,4 +1,8 @@
 #include "Constants.h"
+#include "adapters/SystemInformation.h"
+#include "config/FanCurveConfig.h"
+#include "config/JsonCurveRepository.h"
+#include "control/CurveMapping.h"
 #include "control/FanController.h"
 #include "service/FanService.h"
 
@@ -6,6 +10,7 @@
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDebug>
+#include <QDir>
 #include <QSocketNotifier>
 
 #include <cerrno>
@@ -65,7 +70,14 @@ int main(int argc, char *argv[]) {
     return 2;
   }
 
-  FanController controller(mockMode);
+  const QString curvePath = mockMode
+      ? QDir::temp().filePath(QStringLiteral("thermal-control-mock-%1.json")
+                                  .arg(QCoreApplication::applicationPid()))
+      : QStringLiteral("/var/lib/linux-thermal-control/curves.json");
+  FanController controller(std::make_unique<BackendCatalog>(mockMode),
+                           std::make_unique<JsonCurveRepository>(curvePath), [] {
+    return CurveMapping::fromVariants(FanCurveConfig::loadDefault(), 0);
+  }, std::make_unique<SystemInformation>(mockMode));
   QString error;
   if (!controller.initialize(&error)) {
     qCritical().noquote() << error;

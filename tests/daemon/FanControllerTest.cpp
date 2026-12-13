@@ -1,10 +1,14 @@
-#include "backends/ClevoBackend.h"
+#include "adapters/SystemInformation.h"
+#include "adapters/backends/ClevoBackend.h"
 #include "config/FanCurveConfig.h"
+#include "config/JsonCurveRepository.h"
+#include "control/CurveMapping.h"
 #include "control/FanController.h"
 
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QtMath>
@@ -12,6 +16,16 @@
 #include <algorithm>
 
 namespace {
+FanController mockController(QString path = {}) {
+  if (path.isEmpty())
+    path = QDir::temp().filePath(QStringLiteral("thermal-control-mock-%1.json")
+                                     .arg(QCoreApplication::applicationPid()));
+  return FanController(std::make_unique<BackendCatalog>(true),
+                       std::make_unique<JsonCurveRepository>(path), [] {
+    return CurveMapping::fromVariants(FanCurveConfig::loadDefault(), 0);
+  }, std::make_unique<SystemInformation>(true));
+}
+
 QVariantMap testCurvePoint(int temperature, int duty) {
   return {{QStringLiteral("temperature"), temperature},
           {QStringLiteral("duty"), duty}};
@@ -160,51 +174,35 @@ private slots:
     QCOMPARE(file.write(QByteArray::fromHex("0600000001")), 5);
     file.close();
 
-    auto status = FanController::detectSecureBoot(root.path());
-    QCOMPARE(status.value(QStringLiteral("state")).toString(),
-             QStringLiteral("enabled"));
-    QVERIFY(status.value(QStringLiteral("enabled")).toBool());
-    QVERIFY(!status.value(QStringLiteral("disabled")).toBool());
+    QCOMPARE(SystemInformation::detectSecureBoot(root.path()),
+             ThermalApplication::SecureBootState::Enabled);
 
     QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
     QCOMPARE(file.write(QByteArray::fromHex("0600000000")), 5);
     file.close();
-    status = FanController::detectSecureBoot(root.path());
-    QCOMPARE(status.value(QStringLiteral("state")).toString(),
-             QStringLiteral("disabled"));
-    QVERIFY(status.value(QStringLiteral("disabled")).toBool());
+    QCOMPARE(SystemInformation::detectSecureBoot(root.path()),
+             ThermalApplication::SecureBootState::Disabled);
   }
 
   void reportsNonEfiBootSeparately() {
     QTemporaryDir root;
-    const auto status = FanController::detectSecureBoot(root.path());
-    QCOMPARE(status.value(QStringLiteral("state")).toString(),
-             QStringLiteral("unsupported"));
-    QVERIFY(!status.value(QStringLiteral("enabled")).toBool());
-    QVERIFY(!status.value(QStringLiteral("disabled")).toBool());
+    QCOMPARE(SystemInformation::detectSecureBoot(root.path()),
+             ThermalApplication::SecureBootState::Unsupported);
   }
 
   void parsesMokEnrollmentStates() {
-    auto result = FanController::parseMokEnrollmentResult(
-        "MOK.der is already enrolled\n", {}, true);
-    QCOMPARE(result.value(QStringLiteral("state")).toString(),
-             QStringLiteral("enrolled"));
-    QVERIFY(result.value(QStringLiteral("enrolled")).toBool());
-
-    result = FanController::parseMokEnrollmentResult(
-        "MOK.der is not enrolled\n", "pending certificate", true);
-    QCOMPARE(result.value(QStringLiteral("state")).toString(),
-             QStringLiteral("pending"));
-    QVERIFY(!result.value(QStringLiteral("enrolled")).toBool());
-
-    result = FanController::parseMokEnrollmentResult(
-        "MOK.der is not enrolled\n", {}, true);
-    QCOMPARE(result.value(QStringLiteral("state")).toString(),
-             QStringLiteral("not-enrolled"));
-
-    result = FanController::parseMokEnrollmentResult({}, {}, false);
-    QCOMPARE(result.value(QStringLiteral("state")).toString(),
-             QStringLiteral("not-generated"));
+    using ThermalApplication::MokState;
+    QCOMPARE(SystemInformation::parseMokEnrollmentResult(
+                 "MOK.der is already enrolled\n", {}, true),
+             MokState::Enrolled);
+    QCOMPARE(SystemInformation::parseMokEnrollmentResult(
+                 "MOK.der is not enrolled\n", "pending certificate", true),
+             MokState::Pending);
+    QCOMPARE(SystemInformation::parseMokEnrollmentResult(
+                 "MOK.der is not enrolled\n", {}, true),
+             MokState::NotEnrolled);
+    QCOMPARE(SystemInformation::parseMokEnrollmentResult({}, {}, false),
+             MokState::NotGenerated);
   }
 
   void secureBootRequiresKeyEnrollmentOnVerifiedClevoHardware() {
@@ -232,7 +230,7 @@ private slots:
 
     qputenv("THERMAL_CONTROL_SYSFS_ROOT", sysfs.path().toUtf8());
     qputenv("THERMAL_CONTROL_PROC_ROOT", proc.path().toUtf8());
-    FanController controller(true);
+    auto controller = mockController();
     const auto secureBoot =
         controller.status().value(QStringLiteral("secureBoot")).toMap();
     QCOMPARE(secureBoot.value(QStringLiteral("requirement")).toString(),
@@ -318,7 +316,7 @@ private slots:
   }
 
   void fullSpeedToCustomCurveAppliesTargetImmediately() {
-    FanController controller(true);
+    auto controller = mockController();
     QString error;
     QVERIFY2(controller.initialize(&error), qPrintable(error));
     QVERIFY2(controller.setMode(FanController::Mode::FullSpeed, &error),
@@ -345,7 +343,7 @@ private slots:
   }
 
   void sleepResumeReappliesSelectedMode() {
-    FanController controller(true);
+    auto controller = mockController();
     QString error;
     QVERIFY2(controller.initialize(&error), qPrintable(error));
     QVERIFY2(controller.setMode(FanController::Mode::FullSpeed, &error),
@@ -357,7 +355,7 @@ private slots:
   }
 
   void isolatedTemperatureSpikeDoesNotJumpFanDuty() {
-    FanController controller(true);
+    auto controller = mockController();
     QString error;
     QVERIFY2(controller.initialize(&error), qPrintable(error));
     const QString sensorId = QStringLiteral("mock:cpu:package");
@@ -386,7 +384,7 @@ private slots:
   }
 
   void movingAverageRequiresSustainedRiseButEmergencyIsImmediate() {
-    FanController controller(true);
+    auto controller = mockController();
     QString error;
     QVERIFY2(controller.initialize(&error), qPrintable(error));
     const QString sensorId = QStringLiteral("mock:cpu:package");
@@ -427,7 +425,7 @@ private slots:
   }
 
   void isolatedCurveSafetySpikeDoesNotForceFullSpeed() {
-    FanController controller(true);
+    auto controller = mockController();
     QString error;
     QVERIFY2(controller.initialize(&error), qPrintable(error));
     const QString sensorId = QStringLiteral("mock:cpu:package");
@@ -457,7 +455,7 @@ private slots:
   }
 
   void customCurveChangesAreSlewRateLimited() {
-    FanController controller(true);
+    auto controller = mockController();
     QString error;
     QVERIFY2(controller.initialize(&error), qPrintable(error));
     const QString sensorId = QStringLiteral("mock:cpu:package");
@@ -502,18 +500,59 @@ private slots:
     savedCurve[4] = middle;
 
     {
-      FanController controller(true, path);
+      auto controller = mockController(path);
       QString error;
       QVERIFY2(controller.initialize(&error), qPrintable(error));
       QVERIFY2(controller.setCurve(savedCurve, &error), qPrintable(error));
     }
 
     {
-      FanController controller(true, path);
+      auto controller = mockController(path);
       QString error;
       QVERIFY2(controller.initialize(&error), qPrintable(error));
       QCOMPARE(controller.curve(), savedCurve);
     }
+  }
+
+  void loadsLegacyCurveArray() {
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto path = directory.filePath(QStringLiteral("legacy.json"));
+    {
+      QFile file(path);
+      QVERIFY(file.open(QIODevice::WriteOnly));
+      const QByteArray legacy = R"([{"temperature":35,"duty":49},{"temperature":100,"duty":100}])";
+      QCOMPARE(file.write(legacy), legacy.size());
+    }
+
+    auto controller = mockController(path);
+    QVERIFY(controller.initialize());
+    QCOMPARE(controller.curve(),
+             QVariantList({testCurvePoint(35, 49), testCurvePoint(100, 100)}));
+  }
+
+  void roundTripsMultiZoneCurveObject() {
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto path = directory.filePath(QStringLiteral("zones.json"));
+    JsonCurveRepository repository(path);
+    const std::map<std::string, ThermalDomain::FanCurve> curves{
+        {"cpu", {{35, 40}, {100, 100}}},
+        {"gpu", {{40, 45}, {100, 100}}}};
+    std::string error;
+    QVERIFY2(repository.save(curves, &error), error.c_str());
+    {
+      QFile file(path);
+      QVERIFY(file.open(QIODevice::ReadOnly));
+      QVERIFY(QJsonDocument::fromJson(file.readAll()).isObject());
+    }
+
+    std::map<std::string, ThermalDomain::FanCurve> reloaded;
+    QVERIFY2(repository.load("cpu", &reloaded, &error), error.c_str());
+    QCOMPARE(reloaded.size(), curves.size());
+    QCOMPARE(reloaded.at("cpu").front().duty, 40);
+    QCOMPARE(reloaded.at("gpu").front().duty, 45);
+    QCOMPARE(reloaded.at("gpu").back().temperature, 100);
   }
 
   void interpolatesCurve() {
@@ -552,8 +591,8 @@ private slots:
   void customCurveRuntimeStressCoversEverySegment() {
     QTemporaryDir directory;
     QVERIFY(directory.isValid());
-    FanController controller(
-        true, directory.filePath(QStringLiteral("stress-curves.json")));
+    auto controller = mockController(
+        directory.filePath(QStringLiteral("stress-curves.json")));
     QString error;
     QVERIFY2(controller.initialize(&error), qPrintable(error));
 

@@ -1,23 +1,31 @@
 set(THERMAL_BACKEND_SOURCES
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/BackendCatalog.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/BackendCatalog.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/config/JsonCurveRepository.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/config/JsonCurveRepository.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/SystemInformation.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/SystemInformation.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/control/StatusMapping.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/control/StatusMapping.h
     ${PROJECT_SOURCE_DIR}/src/daemon/control/FanController.cpp
     ${PROJECT_SOURCE_DIR}/src/daemon/control/FanController.h
     ${PROJECT_SOURCE_DIR}/src/daemon/config/FanCurveConfig.cpp
     ${PROJECT_SOURCE_DIR}/src/daemon/config/FanCurveConfig.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/IFanBackend.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/HwmonBackend.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/HwmonBackend.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/IdeaPadBackend.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/IdeaPadBackend.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/ClevoBackend.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/ClevoBackend.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/NvidiaBackend.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/NvidiaBackend.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/ThermalZoneBackend.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/ThermalZoneBackend.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/ThinkPadBackend.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/ThinkPadBackend.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/MockBackend.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/MockBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/IFanBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/HwmonBackend.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/HwmonBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/IdeaPadBackend.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/IdeaPadBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/ClevoBackend.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/ClevoBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/NvidiaBackend.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/NvidiaBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/ThermalZoneBackend.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/ThermalZoneBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/ThinkPadBackend.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/ThinkPadBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/MockBackend.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/MockBackend.h
 )
 
 qt_add_executable(linux-thermal-tests
@@ -30,6 +38,7 @@ target_include_directories(linux-thermal-tests PRIVATE
 )
 
 target_link_libraries(linux-thermal-tests PRIVATE
+    LinuxThermalControl::ControlCore
     LinuxThermalControl::Common
     Qt6::Core
     Qt6::Test
@@ -58,9 +67,9 @@ target_compile_definitions(temperature-sensor-selector-tests PRIVATE
 
 qt_add_executable(hwmon-backend-tests
     daemon/HwmonBackendTest.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/HwmonBackend.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/HwmonBackend.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/IFanBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/HwmonBackend.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/HwmonBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/IFanBackend.h
 )
 
 target_include_directories(hwmon-backend-tests PRIVATE
@@ -81,13 +90,13 @@ target_compile_definitions(hwmon-backend-tests PRIVATE
 
 qt_add_executable(platform-backend-tests
     daemon/PlatformBackendTest.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/ThermalZoneBackend.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/ThermalZoneBackend.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/ThinkPadBackend.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/ThinkPadBackend.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/IdeaPadBackend.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/IdeaPadBackend.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/IFanBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/ThermalZoneBackend.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/ThermalZoneBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/ThinkPadBackend.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/ThinkPadBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/IdeaPadBackend.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/IdeaPadBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/IFanBackend.h
 )
 
 target_include_directories(platform-backend-tests PRIVATE
@@ -116,9 +125,9 @@ set_target_properties(fake-nvml PROPERTIES
 
 qt_add_executable(nvidia-backend-tests
     daemon/NvidiaBackendTest.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/NvidiaBackend.cpp
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/NvidiaBackend.h
-    ${PROJECT_SOURCE_DIR}/src/daemon/backends/IFanBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/NvidiaBackend.cpp
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/NvidiaBackend.h
+    ${PROJECT_SOURCE_DIR}/src/daemon/adapters/backends/IFanBackend.h
 )
 
 target_include_directories(nvidia-backend-tests PRIVATE
@@ -255,3 +264,23 @@ target_link_libraries(linux-thermal-ui-preview PRIVATE
     LinuxThermalControl::Client
     linux-thermal-clientplugin
 )
+
+add_executable(fan-curve-policy-tests
+    domain/FanCurvePolicyTest.cpp
+)
+set_target_properties(fan-curve-policy-tests PROPERTIES AUTOMOC OFF AUTOUIC OFF)
+target_link_libraries(fan-curve-policy-tests PRIVATE LinuxThermalControl::ControlCore)
+add_test(NAME fan-curve-policy-unit-tests COMMAND fan-curve-policy-tests)
+
+add_executable(duty-policy-tests
+    domain/DutyPolicyTest.cpp
+)
+set_target_properties(duty-policy-tests PROPERTIES AUTOMOC OFF AUTOUIC OFF)
+target_link_libraries(duty-policy-tests PRIVATE LinuxThermalControl::ControlCore)
+add_test(NAME duty-policy-unit-tests COMMAND duty-policy-tests)
+
+
+add_executable(fan-control-application-tests application/FanControlTest.cpp)
+set_target_properties(fan-control-application-tests PROPERTIES AUTOMOC OFF AUTOUIC OFF)
+target_link_libraries(fan-control-application-tests PRIVATE LinuxThermalControl::ControlCore)
+add_test(NAME fan-control-application-tests COMMAND fan-control-application-tests)

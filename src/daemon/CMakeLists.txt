@@ -1,25 +1,55 @@
+add_library(linux-thermal-control-core STATIC
+    application/FanControl.cpp
+    application/FanControl.h
+    application/FanCurves.cpp
+    application/FanCurves.h
+    application/ports/CurveRepository.h
+    application/ports/FanHardware.h
+    application/ports/SystemInfoSource.h
+    domain/DutyPolicy.cpp
+    domain/DutyPolicy.h
+    domain/FanCurvePolicy.cpp
+    domain/FanCurvePolicy.h
+)
+add_library(LinuxThermalControl::ControlCore ALIAS linux-thermal-control-core)
+set_target_properties(linux-thermal-control-core PROPERTIES
+    AUTOMOC OFF
+    AUTOUIC OFF
+)
+target_include_directories(linux-thermal-control-core PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
 qt_add_executable(linux-thermal-daemon
+    adapters/BackendCatalog.cpp
+    adapters/BackendCatalog.h
+    config/JsonCurveRepository.cpp
+    config/JsonCurveRepository.h
+    adapters/SystemInformation.cpp
+    adapters/SystemInformation.h
+    control/StatusMapping.cpp
+    control/StatusMapping.h
     control/FanController.cpp
     control/FanController.h
     config/FanCurveConfig.cpp
     config/FanCurveConfig.h
     service/FanService.cpp
     service/FanService.h
-    backends/IFanBackend.h
-    backends/HwmonBackend.cpp
-    backends/HwmonBackend.h
-    backends/IdeaPadBackend.cpp
-    backends/IdeaPadBackend.h
-    backends/ClevoBackend.cpp
-    backends/ClevoBackend.h
-    backends/NvidiaBackend.cpp
-    backends/NvidiaBackend.h
-    backends/ThermalZoneBackend.cpp
-    backends/ThermalZoneBackend.h
-    backends/ThinkPadBackend.cpp
-    backends/ThinkPadBackend.h
-    backends/MockBackend.cpp
-    backends/MockBackend.h
+    adapters/backends/IFanBackend.h
+    adapters/backends/HwmonBackend.cpp
+    adapters/backends/HwmonBackend.h
+    adapters/backends/IdeaPadBackend.cpp
+    adapters/backends/IdeaPadBackend.h
+    adapters/backends/ClevoBackend.cpp
+    adapters/backends/ClevoBackend.h
+    adapters/backends/NvidiaBackend.cpp
+    adapters/backends/NvidiaBackend.h
+    adapters/backends/ThermalZoneBackend.cpp
+    adapters/backends/ThermalZoneBackend.h
+    adapters/backends/ThinkPadBackend.cpp
+    adapters/backends/ThinkPadBackend.h
+    adapters/backends/MockBackend.cpp
+    adapters/backends/MockBackend.h
     main.cpp
 )
 
@@ -29,6 +59,7 @@ target_include_directories(linux-thermal-daemon PRIVATE
 
 target_link_libraries(linux-thermal-daemon PRIVATE
     LinuxThermalControl::Common
+    LinuxThermalControl::ControlCore
     Qt6::Core
     Qt6::DBus
 )

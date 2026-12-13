@@ -1,4 +1,4 @@
-#include "backends/HwmonBackend.h"
+#include "adapters/backends/HwmonBackend.h"
 
 #include <QDir>
 #include <QFile>

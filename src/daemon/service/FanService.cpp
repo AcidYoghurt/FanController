@@ -25,7 +25,7 @@ QVariantMap FanService::GetStatus() const { return m_controller->status(); }
 QVariantList FanService::GetCurve() const { return m_controller->curve(); }
 
 QVariantList FanService::GetCurveProfiles() const {
-  return m_controller->status().value(QStringLiteral("curveProfiles")).toList();
+  return m_controller->curveProfiles();
 }
 
 QVariantList FanService::GetZoneCurve(const QString &zoneId) const {

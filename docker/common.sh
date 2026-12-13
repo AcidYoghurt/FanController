@@ -244,6 +244,10 @@ run_dev() {
     --env "TZ=${timezone}"
   )
 
+  if [[ -n "${RELEASE_VERSION:-}" ]]; then
+    args+=(--env "RELEASE_VERSION=${RELEASE_VERSION}")
+  fi
+
   if [[ -n "${proxy}" ]]; then
     args+=(
       --env "HTTP_PROXY=${proxy}"

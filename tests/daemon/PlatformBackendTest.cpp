@@ -1,6 +1,6 @@
-#include "backends/IdeaPadBackend.h"
-#include "backends/ThermalZoneBackend.h"
-#include "backends/ThinkPadBackend.h"
+#include "adapters/backends/IdeaPadBackend.h"
+#include "adapters/backends/ThermalZoneBackend.h"
+#include "adapters/backends/ThinkPadBackend.h"
 
 #include <QDir>
 #include <QFile>

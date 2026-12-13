@@ -1,83 +1,132 @@
 {
-  "version": 2,
   "skills": {
+    "bash-defensive-patterns": {
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "computedHash": "ef4e019e1278e21bf28219ebc715082eb42c2e019bd45d205591f2f76318f3d5",
+      "skillPath": "plugins/shell-scripting/skills/bash-defensive-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "bats-testing-patterns": {
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "computedHash": "352fe7871adc33210cbb48836c6ac5378560a9f6925be61957d21303170a0434",
+      "skillPath": "plugins/shell-scripting/skills/bats-testing-patterns/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "clean-architecture": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "16c740b7d76c50c96cd007c76109c9a43ab22af7132bd434b8931c3235e45a97",
+      "skillPath": "clean-architecture/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "clean-code": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "05c09cd9475e281ef08ffcc11571c50e8cb5fabfa8d6bcdb96ab2d0dbb73a61e",
+      "skillPath": "clean-code/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "conventional-commit": {
+      "commit": "661f6a79af554bc8dde726805b757a35b3a6224a",
+      "computedHash": "03c0c972e8d881f8d369f3bd4205761109feba7b770523c50bcba6f3c83e685f",
+      "skillPath": "skills/conventional-commit/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "git-commit": {
+      "commit": "661f6a79af554bc8dde726805b757a35b3a6224a",
+      "computedHash": "90716f49501831c6c0679509b295495021eae83923d6a39035ce7c2d9cd2e8f2",
+      "skillPath": "skills/git-commit/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
     "qt-canvas2d": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "503833b4a16e7b111b3bc74a0fbc745517fc1573c445e9da70414b5c02a7b0f9",
       "skillPath": "skills/qt-canvas2d/SKILL.md",
-      "computedHash": "503833b4a16e7b111b3bc74a0fbc745517fc1573c445e9da70414b5c02a7b0f9"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
     },
     "qt-cmake-project": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "67af5e81ad606acd192030288f5f3cf442899e669fb921bed2dc50c7f42c6658",
       "skillPath": "skills/qt-cmake-project/SKILL.md",
-      "computedHash": "67af5e81ad606acd192030288f5f3cf442899e669fb921bed2dc50c7f42c6658"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
     },
     "qt-cpp-docs": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "89eb628852f91cff77d2722ce0cde6abfcc26b79c67a865ff4a4401dcfe3d164",
       "skillPath": "skills/qt-cpp-docs/SKILL.md",
-      "computedHash": "89eb628852f91cff77d2722ce0cde6abfcc26b79c67a865ff4a4401dcfe3d164"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
     },
     "qt-cpp-review": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "78e48af54f4902b8977115229af3941ae5bce4bd3b738f03a0cb13cd9b266f38",
       "skillPath": "skills/qt-cpp-review/SKILL.md",
-      "computedHash": "78e48af54f4902b8977115229af3941ae5bce4bd3b738f03a0cb13cd9b266f38"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
     },
     "qt-figma-component-generation": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "6c1278b7c977c4d06dfd63ddcac36b57937a9c66b30f950f33d8a6ac4c96edeb",
       "skillPath": "skills/qt-figma-component-generation/SKILL.md",
-      "computedHash": "6c1278b7c977c4d06dfd63ddcac36b57937a9c66b30f950f33d8a6ac4c96edeb"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
     },
     "qt-figma-token-extraction": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "1ddae40a9ee84b8261819b3d289938506c9a46601a01e83ba5823fd1c9266cde",
       "skillPath": "skills/qt-figma-token-extraction/SKILL.md",
-      "computedHash": "1ddae40a9ee84b8261819b3d289938506c9a46601a01e83ba5823fd1c9266cde"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
     },
     "qt-qml": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "784148bfd5e8d913fddc4e145d9e1fcfbf1073ce4f006b77b7b87128060642ea",
       "skillPath": "skills/qt-qml/SKILL.md",
-      "computedHash": "784148bfd5e8d913fddc4e145d9e1fcfbf1073ce4f006b77b7b87128060642ea"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
     },
     "qt-qml-docs": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "658aeefff0049e65c008a1681e3b431a50085a7c3773f8e08149f40ca3f0c894",
       "skillPath": "skills/qt-qml-docs/SKILL.md",
-      "computedHash": "658aeefff0049e65c008a1681e3b431a50085a7c3773f8e08149f40ca3f0c894"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
     },
     "qt-qml-profiler": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "c7e4167e692ba84806ab594e9638656061c56809ce3278e1dc39eff292230603",
       "skillPath": "skills/qt-qml-profiler/SKILL.md",
-      "computedHash": "c7e4167e692ba84806ab594e9638656061c56809ce3278e1dc39eff292230603"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
     },
     "qt-qml-review": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "e82bb295cd26ea46edc9870ab91da9d8a08022565ffe841db21b4ba5676125ea",
       "skillPath": "skills/qt-qml-review/SKILL.md",
-      "computedHash": "e82bb295cd26ea46edc9870ab91da9d8a08022565ffe841db21b4ba5676125ea"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
     },
     "qt-qml-test": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "3e183bf2675d05839ffc08bddcc52919ed2bafe81b97b80c6d061fd6192d4f1e",
       "skillPath": "skills/qt-qml-test/SKILL.md",
-      "computedHash": "3e183bf2675d05839ffc08bddcc52919ed2bafe81b97b80c6d061fd6192d4f1e"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
     },
     "qt-qml-test-run": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "685e9959d3edcf758b9de6f5d1bbcab3f21c109e3fad92711fe47af97cfdc2c9",
       "skillPath": "skills/qt-qml-test-run/SKILL.md",
-      "computedHash": "685e9959d3edcf758b9de6f5d1bbcab3f21c109e3fad92711fe47af97cfdc2c9"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
     },
     "qt-ui-design": {
-      "source": "TheQtCompanyRnD/agent-skills",
-      "sourceType": "github",
+      "computedHash": "c02290b0ce78e4fae27b7c514bc725508b6b6a0313a0ba28289b34f767c89c61",
       "skillPath": "skills/qt-ui-design/SKILL.md",
-      "computedHash": "c02290b0ce78e4fae27b7c514bc725508b6b6a0313a0ba28289b34f767c89c61"
+      "source": "TheQtCompanyRnD/agent-skills",
+      "sourceType": "github"
+    },
+    "shellcheck-configuration": {
+      "commit": "31c8c6b062bfdd68486c5af0792d050ea0157213",
+      "computedHash": "e4a65482cd932438bf6d98cc404814ad3cb8e21b13ad3589215489db1bd9df63",
+      "skillPath": "plugins/shell-scripting/skills/shellcheck-configuration/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

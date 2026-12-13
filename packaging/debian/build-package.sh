@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -Eeuo pipefail
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 readonly project_root
@@ -7,7 +7,12 @@ readonly build_dir="${project_root}/build/docker-release"
 readonly stage_dir="${project_root}/build/package-root"
 readonly dist_dir="${project_root}/dist"
 readonly package_name="linux-thermal-control"
-readonly package_version="0.5.13-6"
+package_version="${RELEASE_VERSION:-0.5.13-6}"
+if [[ ! "${package_version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+)?$ ]]; then
+  printf 'Invalid RELEASE_VERSION: %s\n' "${package_version}" >&2
+  exit 2
+fi
+readonly package_version
 readonly package_file="${dist_dir}/${package_name}_${package_version}_amd64.deb"
 
 cd "${project_root}"
@@ -18,7 +23,7 @@ cmake -S "${project_root}" -B "${build_dir}" -G Ninja \
   -DBUILD_TESTING=ON
 cmake --build "${build_dir}" --parallel
 ctest --test-dir "${build_dir}" --output-on-failure
-cmake --build "${build_dir}" --target linux-thermal-control_qmllint
+cmake --build "${build_dir}" --target linux-thermal-ui_qmllint
 
 cmake -E remove_directory "${stage_dir}"
 cmake -E make_directory "${stage_dir}" "${stage_dir}/DEBIAN" "${dist_dir}"

@@ -1,0 +1,3 @@
+FROM scratch
+ARG PACKAGE_FILE
+COPY ${PACKAGE_FILE} ${PACKAGE_FILE}.sha256 /release/

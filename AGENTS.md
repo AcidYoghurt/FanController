@@ -2,12 +2,12 @@
 
 ## Project Structure & Module Organization
 
-`src/app/` contains the Qt Quick GUI, with C++ code grouped under `client/`, `models/`, and `platform/`. QML files follow the `LinuxThermal.Control` URI and are grouped by responsibility. `src/daemon/` contains `control/`, `config/`, `service/`, and hardware `backends/`. Shared types and constants live in `src/common/`. Tests mirror these responsibilities under `tests/`; packaging assets and maintainer scripts are in `packaging/`. Treat `build/` and `dist/` as generated output.
+`src/app/` contains the Qt Quick GUI, with C++ code grouped under `client/`, `models/`, and `platform/`. QML files follow the `LinuxThermal.Control` URI and are grouped by responsibility. `src/daemon/domain/` and `src/daemon/application/` form the Qt-free control core. Linux backends and system information live in `adapters/`, persistence in `config/`, and Qt/D-Bus delivery in `control/` and `service/`. Shared types and constants live in `src/common/`. Tests mirror these responsibilities under `tests/`; packaging assets and maintainer scripts are in `packaging/`. Treat `build/` and `dist/` as generated output.
 
 ## Build, Test, and Development Commands
 
 - `./scripts/build.sh` builds Debug targets in the pinned Ubuntu 22.04, GCC 12, Qt 6.11.2 Docker environment.
-- `ctest --test-dir build/docker-debug --output-on-failure` runs the complete CTest suite after a build.
+- `source docker/common.sh && run_dev ctest --test-dir build/docker-debug --output-on-failure` runs the complete CTest suite in Docker after a build.
 - `./scripts/quick_start.sh` launches a private D-Bus session, mock daemon, and GUI without touching host fan controls.
 - `./scripts/build.sh --pack` performs the release/package workflow and writes a Debian package to `dist/`.
 

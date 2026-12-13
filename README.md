@@ -54,18 +54,12 @@ src/
 │   ├── platform/             # 单实例与系统托盘集成
 │   └── qml/                  # LinuxThermal.Control：页面、状态、组件、面板与对话框
 ├── daemon/
-│   ├── control/              # 后端聚合、模式与安全策略
-│   ├── config/               # 默认曲线解析与备份
-│   ├── service/              # D-Bus/Polkit API
-│   └── backends/
-│       ├── IFanBackend.h
-│       ├── HwmonBackend.*
-│       ├── ThermalZoneBackend.*
-│       ├── ThinkPadBackend.*
-│       ├── IdeaPadBackend.*
-│       ├── ClevoBackend.*
-│       ├── NvidiaBackend.*
-│       └── MockBackend.*
+│   ├── domain/               # 曲线校验、插值和占空比策略
+│   ├── application/          # 模式、曲线、遥测用例与端口
+│   ├── adapters/             # Linux 硬件后端和系统信息
+│   ├── config/               # YAML 默认曲线与 JSON 仓储
+│   ├── control/              # Qt 计时、信号和状态转换
+│   └── service/              # D-Bus API 与 Polkit 授权
 └── common/
     ├── ThermalTypes.h
     └── Constants.h
@@ -163,3 +157,13 @@ MOK 的首次注册必须由本地用户在启动阶段确认，安装包不会�
 - [硬件探测、风扇控制与 systemd 使用](docs/CPU风扇控制说明.md)
 - [软件架构](docs/架构设计.md)
 - [Docker 开发环境](docs/开发环境.md)
+
+## Git Flow 发版
+
+1. 从 `main` 初始化 `develop`。日常功能从 `develop` 开分支，完成后合回 `develop`。
+2. 从 `develop` 开 `release/<版本>`。紧急修复从 `main` 开 `hotfix/<版本>`。
+3. 更新 CMake 项目版本和 Debian changelog，向 `main` 提交 PR。Release 工作流在 PR 中编译无 Qt 控制核心，运行 CTest、QML 检查及模拟硬件打包验证，生成候选版本。
+4. PR 合入后，在 `main` 的发版提交上创建并推送标签，例如 `v0.5.14-1`。一次推送会发布 GitHub Release（含 Debian 包和 SHA256 文件）以及同版本的 GHCR 包。工作流会验证标签指向 `main` 的提交。
+5. 将发版提交合回 `develop`，再删除临时发布分支。发布失败时可在 Actions 重跑原任务。
+
+工作流使用仓库自动提供的 `GITHUB_TOKEN`。如果同名 GHCR 包已存在，在该包的 **Manage Actions access** 中确认此仓库有写入权限。

@@ -30,6 +30,11 @@ set(THERMAL_BACKEND_SOURCES
 
 qt_add_executable(linux-thermal-tests
     daemon/FanControllerTest.cpp
+    daemon/FanControllerTest.h
+    daemon/PlatformDetectionTest.cpp
+    daemon/PlatformDetectionTest.h
+    daemon/FanControllerTestSupport.h
+    daemon/DaemonTestMain.cpp
     ${THERMAL_BACKEND_SOURCES}
 )
 

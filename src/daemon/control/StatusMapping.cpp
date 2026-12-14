@@ -54,6 +54,51 @@ QVariantMap secureBootMap(const ThermalApplication::SystemSnapshot &platform) {
           {QStringLiteral("mokKnown"), platform.mok != MokState::Unknown},
           {QStringLiteral("mokEnrolled"), platform.mok == MokState::Enrolled}};
 }
+
+QVariantList sensorMaps(const BackendCatalog &catalog) {
+  QVariantList maps;
+  for (const auto &sensor : catalog.sensors())
+    maps.push_back(Thermal::toMap(sensor));
+  return maps;
+}
+
+QVariantList fanMaps(const BackendCatalog &catalog,
+                     const ThermalApplication::FanControl &control) {
+  QVariantList maps;
+  const auto &zones = catalog.zones();
+  for (auto fan : catalog.fans()) {
+    const auto zone = std::ranges::find_if(zones, [&fan](const auto &candidate) {
+      return candidate.targetFanIds.contains(fan.id);
+    });
+    if (zone != zones.end())
+      if (const auto *runtime = control.runtime(zone->id.toStdString()))
+        fan.duty = runtime->duty;
+    maps.push_back(Thermal::toMap(fan));
+  }
+  return maps;
+}
+
+QVariantList zoneMaps(const BackendCatalog &catalog,
+                      const ThermalApplication::FanControl &control) {
+  QVariantList maps;
+  for (const auto &zone : catalog.zones()) {
+    const auto *runtime = control.runtime(zone.id.toStdString());
+    auto map = Thermal::toMap(zone);
+    map.insert(QStringLiteral("currentDuty"),
+               runtime ? runtime->duty : ThermalDomain::kUnknownDuty);
+    map.insert(QStringLiteral("controlTemperature"),
+               runtime ? runtime->temperature : ThermalDomain::kUnknownTemperature);
+    maps.push_back(map);
+  }
+  return maps;
+}
+
+QVariantList backendMaps(const BackendCatalog &catalog) {
+  QVariantList maps;
+  for (const auto &backend : catalog.backendInfo())
+    maps.push_back(Thermal::toMap(backend));
+  return maps;
+}
 }  // namespace
 
 namespace StatusMapping {
@@ -74,32 +119,6 @@ QVariantList curveProfiles(const BackendCatalog &catalog,
 QVariantMap status(const BackendCatalog &catalog,
                    const ThermalApplication::FanControl &control,
                    const ThermalApplication::SystemInfoSource &system, const QString &mode) {
-  QVariantList sensorMaps;
-  for (const auto &sensor : catalog.sensors())
-    sensorMaps.push_back(Thermal::toMap(sensor));
-  QVariantList fanMaps;
-  for (auto fan : catalog.fans()) {
-    const auto &zones = catalog.zones();
-    const auto zone = std::ranges::find_if(zones, [&fan](const auto &candidate) {
-      return candidate.targetFanIds.contains(fan.id);
-    });
-    if (zone != zones.end())
-      if (const auto *runtime = control.runtime(zone->id.toStdString()))
-        fan.duty = runtime->duty;
-    fanMaps.push_back(Thermal::toMap(fan));
-  }
-  QVariantList zoneMaps;
-  for (const auto &zone : catalog.zones()) {
-    const auto *runtime = control.runtime(zone.id.toStdString());
-    auto map = Thermal::toMap(zone);
-    map.insert(QStringLiteral("currentDuty"), runtime ? runtime->duty : -1);
-    map.insert(QStringLiteral("controlTemperature"), runtime ? runtime->temperature : -1.0);
-    zoneMaps.push_back(map);
-  }
-  QVariantList backendMaps;
-  for (const auto &backend : catalog.backendInfo())
-    backendMaps.push_back(Thermal::toMap(backend));
-
   const auto platform = system.snapshot();
   const auto &error = control.lastError();
   const auto state = control.state();
@@ -111,10 +130,10 @@ QVariantMap status(const BackendCatalog &catalog,
           {QStringLiteral("partialCapability"), control.partialCapability()},
           {QStringLiteral("secureBoot"), secureBootMap(platform)},
           {QStringLiteral("safetyOverride"), control.safetyOverride()},
-          {QStringLiteral("sensors"), sensorMaps},
-          {QStringLiteral("fans"), fanMaps},
-          {QStringLiteral("zones"), zoneMaps},
-          {QStringLiteral("backends"), backendMaps},
+          {QStringLiteral("sensors"), sensorMaps(catalog)},
+          {QStringLiteral("fans"), fanMaps(catalog, control)},
+          {QStringLiteral("zones"), zoneMaps(catalog, control)},
+          {QStringLiteral("backends"), backendMaps(catalog)},
           {QStringLiteral("curveProfiles"), curveProfiles(catalog, control)},
           {QStringLiteral("lastErrorCode"), error ? QString::fromStdString(error->code) : QString()},
           {QStringLiteral("lastError"), error ? QString::fromStdString(error->message) : QString()}};

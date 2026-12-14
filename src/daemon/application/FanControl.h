@@ -9,6 +9,13 @@ namespace ThermalApplication {
 
 enum class Mode { Automatic, FullSpeed, CustomCurve, Unknown };
 
+// 控制状态名称会通过 D-Bus 发布；集中定义，避免字面量散落。
+inline constexpr std::string_view kStateProbing = "probing";
+inline constexpr std::string_view kStateReady = "ready";
+inline constexpr std::string_view kStateDegraded = "degraded";
+inline constexpr std::string_view kStateUnsupported = "unsupported";
+inline constexpr std::string_view kStateFatalError = "fatal-error";
+
 // 管理单个守护进程的控制状态。所有操作由同一线程顺序执行。
 class FanControl {
 public:
@@ -57,7 +64,7 @@ private:
   HardwareSnapshot m_snapshot;
   std::map<std::string, ThermalDomain::DutyState> m_runtime;
   Mode m_mode = Mode::Automatic;
-  std::string_view m_state = "probing";
+  std::string_view m_state = kStateProbing;
   ControlResult m_lastError;
   bool m_safetyOverride = false;
   bool m_preparingForSleep = false;

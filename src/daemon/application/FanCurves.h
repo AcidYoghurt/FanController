@@ -7,6 +7,9 @@
 
 namespace ThermalApplication {
 
+// 新加载曲线的初始修订号；每次成功保存后加一。
+inline constexpr int kInitialRevision = 1;
+
 // 管理区域曲线、修订号和仓储写入。实例与控制用例在同一线程执行。
 class FanCurves {
 public:

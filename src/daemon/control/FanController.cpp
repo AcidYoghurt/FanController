@@ -9,7 +9,8 @@
 namespace {
 auto now() { return std::chrono::steady_clock::now(); }
 
-bool report(const ThermalApplication::ControlResult &result, QString *error) {
+// 将应用层错误翻译为 Qt 字符串；无错误时返回 true。
+bool succeeded(const ThermalApplication::ControlResult &result, QString *error) {
   if (!result)
     return true;
   if (error)
@@ -36,7 +37,7 @@ FanController::FanController(std::unique_ptr<BackendCatalog> catalog,
 bool FanController::initialize(QString *error) {
   m_system->initialize();
   const auto previous = mode();
-  if (!report(m_control.initialize(), error))
+  if (!succeeded(m_control.initialize(), error))
     return false;
   if (previous != mode())
     emit modeChanged(modeToString(mode()));
@@ -68,7 +69,7 @@ QVariantList FanController::curveForZone(const QString &zoneId) const {
 
 bool FanController::setMode(Mode mode, QString *error) {
   const auto previous = m_control.mode();
-  if (!report(m_control.setMode(static_cast<ThermalApplication::Mode>(mode), now()), error))
+  if (!succeeded(m_control.setMode(static_cast<ThermalApplication::Mode>(mode), now()), error))
     return false;
   if (previous != m_control.mode()) {
     emit modeChanged(modeToString(mode));
@@ -83,7 +84,7 @@ bool FanController::setCurve(const QVariantList &curve, QString *error) {
 
 bool FanController::setCurveForZone(const QString &zoneId,
                                     const QVariantList &curve, QString *error) {
-  if (!report(m_control.setCurve(zoneId.toStdString(),
+  if (!succeeded(m_control.setCurve(zoneId.toStdString(),
                                  CurveMapping::fromVariants(curve), now()), error))
     return false;
   notifyCurveChanged(zoneId);
@@ -95,7 +96,7 @@ bool FanController::resetCurve(QString *error) {
 }
 
 bool FanController::resetCurveForZone(const QString &zoneId, QString *error) {
-  if (!report(m_control.resetCurve(zoneId.toStdString(), now()), error))
+  if (!succeeded(m_control.resetCurve(zoneId.toStdString(), now()), error))
     return false;
   notifyCurveChanged(zoneId);
   return true;

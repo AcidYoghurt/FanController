@@ -55,6 +55,16 @@ signals:
 
 private:
   [[nodiscard]] bool authorizeCaller(QString *error) const;
+  // 授权失败时直接回复 D-Bus 错误，供各写方法复用统一错误翻译。
+  [[nodiscard]] bool authorizeOrReply();
+  // 保存主区域或指定区域的曲线，失败时回复 InvalidArgs。
+  [[nodiscard]] bool savePrimaryCurve(const QVariantList &curve);
+  [[nodiscard]] bool saveZoneCurve(const QString &zoneId,
+                                   const QVariantList &curve);
+  // 保存成功后切换到自定义曲线模式，失败时回复 Failed。
+  [[nodiscard]] bool switchToCustomCurve();
+  [[nodiscard]] bool resetPrimaryCurve();
+  [[nodiscard]] bool resetZoneCurve(const QString &zoneId);
 
   FanController *m_controller;  // 不持有；守护进程保证控制器后析构。
 };

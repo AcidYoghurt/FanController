@@ -10,9 +10,13 @@ namespace ThermalDomain {
 
 using ControlTime = std::chrono::steady_clock::time_point;
 
+// 固件自动控制或读数不可用时，软件侧没有已知值；跨层边界也使用同一哨兵。
+inline constexpr int kUnknownDuty = -1;
+inline constexpr double kUnknownTemperature = -1.0;
+
 struct DutyState {
-  int duty = -1;  // 固件自动控制时没有已知的软件占空比。
-  double temperature = -1.0;
+  int duty = kUnknownDuty;
+  double temperature = kUnknownTemperature;
   std::deque<double> samples;
   std::optional<ControlTime> lastWrite;
   std::optional<ControlTime> decreaseSince;

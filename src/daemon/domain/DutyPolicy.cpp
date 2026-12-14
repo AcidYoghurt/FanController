@@ -57,10 +57,10 @@ DutyDecision evaluateDuty(DutyState &state, const FanCurveLimits &limits,
       limits.safetyTemperature, limits.maximumTemperature - kEmergencyTemperatureMargin);
   const bool emergency = temperature >= emergencyThreshold;
   const int requested = emergency || state.temperature >= limits.safetyTemperature
-                            ? 100
+                            ? FanCurvePolicy::kFullDuty
                             : FanCurvePolicy::dutyForTemperature(
                                   curve, state.temperature, limits.minimumDuty);
-  if (state.duty < 0)
+  if (state.duty == kUnknownDuty)
     return {requested, emergency};
   if (emergency) {
     state.decreaseSince = now;

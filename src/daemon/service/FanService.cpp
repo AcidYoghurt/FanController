@@ -37,11 +37,8 @@ QString FanService::GetVersion() const {
 }
 
 bool FanService::SetMode(const QString &mode) {
-  QString error;
-  if (!authorizeCaller(&error)) {
-    sendErrorReply(QDBusError::AccessDenied, error);
+  if (!authorizeOrReply())
     return false;
-  }
 
   const auto targetMode = FanController::modeFromString(mode);
   if (targetMode == FanController::Mode::Unknown) {
@@ -50,6 +47,7 @@ bool FanService::SetMode(const QString &mode) {
     return false;
   }
 
+  QString error;
   if (!m_controller->setMode(targetMode, &error)) {
     sendErrorReply(QDBusError::Failed, error);
     return false;
@@ -58,64 +56,62 @@ bool FanService::SetMode(const QString &mode) {
 }
 
 bool FanService::SetCurve(const QVariantList &curve) {
-  QString error;
-  if (!authorizeCaller(&error)) {
-    sendErrorReply(QDBusError::AccessDenied, error);
-    return false;
-  }
-  if (!m_controller->setCurve(LinuxThermal::Dbus::unwrapList(curve), &error)) {
-    sendErrorReply(QDBusError::InvalidArgs, error);
-    return false;
-  }
-  return true;
+  return authorizeOrReply() && savePrimaryCurve(curve);
 }
-
 
 bool FanService::SetZoneCurve(const QString &zoneId,
                               const QVariantList &curve) {
-  QString error;
-  if (!authorizeCaller(&error)) {
-    sendErrorReply(QDBusError::AccessDenied, error);
-    return false;
-  }
-  if (!m_controller->setCurveForZone(
-          zoneId, LinuxThermal::Dbus::unwrapList(curve), &error)) {
-    sendErrorReply(QDBusError::InvalidArgs, error);
-    return false;
-  }
-  return true;
+  return authorizeOrReply() && saveZoneCurve(zoneId, curve);
 }
 
 bool FanService::ApplyCurve(const QVariantList &curve) {
+  return authorizeOrReply() && savePrimaryCurve(curve) && switchToCustomCurve();
+}
+
+bool FanService::ApplyZoneCurve(const QString &zoneId,
+                                const QVariantList &curve) {
+  return authorizeOrReply() && saveZoneCurve(zoneId, curve) &&
+         switchToCustomCurve();
+}
+
+bool FanService::ResetCurve() {
+  return authorizeOrReply() && resetPrimaryCurve();
+}
+
+bool FanService::ResetZoneCurve(const QString &zoneId) {
+  return authorizeOrReply() && resetZoneCurve(zoneId);
+}
+
+bool FanService::authorizeOrReply() {
   QString error;
-  if (!authorizeCaller(&error)) {
-    sendErrorReply(QDBusError::AccessDenied, error);
-    return false;
-  }
+  if (authorizeCaller(&error))
+    return true;
+  sendErrorReply(QDBusError::AccessDenied, error);
+  return false;
+}
+
+bool FanService::savePrimaryCurve(const QVariantList &curve) {
+  QString error;
   if (!m_controller->setCurve(LinuxThermal::Dbus::unwrapList(curve), &error)) {
     sendErrorReply(QDBusError::InvalidArgs, error);
     return false;
   }
-  if (!m_controller->setMode(FanController::Mode::CustomCurve, &error)) {
-    sendErrorReply(QDBusError::Failed, error);
-    return false;
-  }
   return true;
 }
 
-
-bool FanService::ApplyZoneCurve(const QString &zoneId,
-                                const QVariantList &curve) {
+bool FanService::saveZoneCurve(const QString &zoneId,
+                               const QVariantList &curve) {
   QString error;
-  if (!authorizeCaller(&error)) {
-    sendErrorReply(QDBusError::AccessDenied, error);
-    return false;
-  }
   if (!m_controller->setCurveForZone(
           zoneId, LinuxThermal::Dbus::unwrapList(curve), &error)) {
     sendErrorReply(QDBusError::InvalidArgs, error);
     return false;
   }
+  return true;
+}
+
+bool FanService::switchToCustomCurve() {
+  QString error;
   if (!m_controller->setMode(FanController::Mode::CustomCurve, &error)) {
     sendErrorReply(QDBusError::Failed, error);
     return false;
@@ -123,12 +119,8 @@ bool FanService::ApplyZoneCurve(const QString &zoneId,
   return true;
 }
 
-bool FanService::ResetCurve() {
+bool FanService::resetPrimaryCurve() {
   QString error;
-  if (!authorizeCaller(&error)) {
-    sendErrorReply(QDBusError::AccessDenied, error);
-    return false;
-  }
   if (!m_controller->resetCurve(&error)) {
     sendErrorReply(QDBusError::Failed, error);
     return false;
@@ -136,13 +128,8 @@ bool FanService::ResetCurve() {
   return true;
 }
 
-
-bool FanService::ResetZoneCurve(const QString &zoneId) {
+bool FanService::resetZoneCurve(const QString &zoneId) {
   QString error;
-  if (!authorizeCaller(&error)) {
-    sendErrorReply(QDBusError::AccessDenied, error);
-    return false;
-  }
   if (!m_controller->resetCurveForZone(zoneId, &error)) {
     sendErrorReply(QDBusError::Failed, error);
     return false;

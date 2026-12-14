@@ -35,17 +35,19 @@ bool validate(const FanCurveLimits &limits, const FanCurve &curve,
   if (curve.size() < kMinimumPointCount || curve.size() > kMaximumPointCount)
     return invalid(error, "A fan curve must contain between two and 32 points.");
 
-  int previousTemperature = -1;
-  int previousDuty = -1;
-  for (const auto &point : curve) {
+  for (std::size_t index = 0; index < curve.size(); ++index) {
+    const auto &point = curve[index];
     if (point.temperature < limits.minimumTemperature ||
         point.temperature > limits.maximumTemperature ||
-        point.duty < limits.minimumDuty || point.duty > limits.maximumDuty ||
-        point.temperature <= previousTemperature || point.duty < previousDuty)
+        point.duty < limits.minimumDuty || point.duty > limits.maximumDuty)
       return invalid(
-          error, "Curve points must increase and remain inside the zone safety limits.");
-    previousTemperature = point.temperature;
-    previousDuty = point.duty;
+          error, "Curve points must remain inside the zone safety limits.");
+    // 温度必须严格递增，占空比不得回退；首个点没有前驱，跳过比较。
+    if (index > 0) {
+      const auto &previous = curve[index - 1];
+      if (point.temperature <= previous.temperature || point.duty < previous.duty)
+        return invalid(error, "Curve points must increase in order.");
+    }
   }
 
   const auto &endpoint = curve.back();
@@ -60,9 +62,9 @@ bool validate(const FanCurveLimits &limits, const FanCurve &curve,
 int dutyForTemperature(const FanCurve &curve, double temperature,
                        int minimumDuty) {
   if (curve.empty())
-    return 100;
+    return kFullDuty;
   if (temperature <= curve.front().temperature)
-    return std::clamp(curve.front().duty, minimumDuty, 100);
+    return std::clamp(curve.front().duty, minimumDuty, kFullDuty);
   for (std::size_t index = 1; index < curve.size(); ++index) {
     const auto &lower = curve[index - 1];
     const auto &upper = curve[index];
@@ -70,9 +72,10 @@ int dutyForTemperature(const FanCurve &curve, double temperature,
       const double ratio = (temperature - lower.temperature) /
                            static_cast<double>(upper.temperature - lower.temperature);
       const auto duty = lower.duty + ratio * (upper.duty - lower.duty);
-      return std::clamp(static_cast<int>(std::lround(duty)), minimumDuty, 100);
+      return std::clamp(static_cast<int>(std::lround(duty)), minimumDuty,
+                        kFullDuty);
     }
   }
-  return 100;
+  return kFullDuty;
 }
 }  // namespace ThermalDomain::FanCurvePolicy

@@ -9,6 +9,10 @@
 #include <QSaveFile>
 
 namespace {
+// 生产配置使用带区域 ID 的对象格式；模拟模式等临时路径保留单曲线数组格式。
+const QString kProductionCurvePath =
+    QStringLiteral("/var/lib/linux-thermal-control/curves.json");
+
 ThermalDomain::FanCurve readCurve(const QJsonArray &array) {
   ThermalDomain::FanCurve curve;
   curve.reserve(array.size());
@@ -66,8 +70,7 @@ bool JsonCurveRepository::save(
     return false;
   }
   QJsonDocument document;
-  if (m_path != QStringLiteral("/var/lib/linux-thermal-control/curves.json") &&
-      curves.size() == 1) {
+  if (m_path != kProductionCurvePath && curves.size() == 1) {
     document = QJsonDocument(writeCurve(curves.begin()->second));
   } else {
     QJsonObject object;

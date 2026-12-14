@@ -23,6 +23,9 @@ struct FanCurveLimits {
 
 namespace FanCurvePolicy {
 
+// 满速占空比；硬件上限之外的策略统一使用该值表达"全力散热"。
+inline constexpr int kFullDuty = 100;
+
 // 按硬件能力边界归一化默认曲线，不依赖 Qt 或文件格式。
 FanCurve normalizeDefault(const FanCurveLimits &limits,
                           const FanCurve &reference);

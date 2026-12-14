@@ -23,7 +23,7 @@ ControlResult FanCurves::load(const std::vector<ControlZone> &zones) {
                           "Unable to load the default fan curve: " + message};
 
     m_curves.insert_or_assign(zone.id, std::move(curve));
-    m_revisions.insert_or_assign(zone.id, 1);
+    m_revisions.insert_or_assign(zone.id, kInitialRevision);
   }
   std::map<std::string, FanCurve> saved;
   if (m_repository.load(zones.front().id, &saved, nullptr)) {
@@ -45,7 +45,7 @@ const FanCurve &FanCurves::curve(const std::string &zoneId) const {
 
 int FanCurves::revision(const std::string &zoneId) const {
   const auto found = m_revisions.find(zoneId);
-  return found == m_revisions.end() ? 1 : found->second;
+  return found == m_revisions.end() ? kInitialRevision : found->second;
 }
 
 FanCurve FanCurves::defaultFor(const ControlZone &zone) const {

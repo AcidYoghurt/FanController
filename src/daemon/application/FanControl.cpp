@@ -14,26 +14,26 @@ FanControl::FanControl(FanHardware &hardware, CurveRepository &repository,
       m_curves(repository, std::move(defaultCurve)) {}
 
 ControlResult FanControl::initialize() {
-  m_state = "probing";
+  m_state = kStateProbing;
   m_snapshot = m_hardware.probe();
   m_runtime.clear();
   if (const auto error = m_curves.load(m_snapshot.zones)) {
-    m_state = "fatal-error";
+    m_state = kStateFatalError;
     return error;
   }
   for (const auto &zone : m_snapshot.zones)
     m_runtime.try_emplace(zone.id);
 
   if (!m_snapshot.hasBackends)
-    m_state = "unsupported";
+    m_state = kStateUnsupported;
   else if (m_snapshot.zones.empty() || m_snapshot.partialCapability)
-    m_state = "degraded";
+    m_state = kStateDegraded;
   else
-    m_state = "ready";
+    m_state = kStateReady;
 
   if (!m_snapshot.zones.empty()) {
     if (const auto error = setMode(Mode::Automatic, {})) {
-      m_state = "fatal-error";
+      m_state = kStateFatalError;
       return error;
     }
   }
@@ -95,11 +95,11 @@ ControlResult FanControl::applyMode(Mode mode, ControlTime now) {
     if (mode == Mode::Automatic && zone.automatic) {
       error = m_hardware.setAutomatic(zone.id);
       if (!error)
-        m_runtime[zone.id].duty = -1;
+        m_runtime[zone.id].duty = ThermalDomain::kUnknownDuty;
     } else if (mode == Mode::FullSpeed && zone.fullSpeed) {
       error = m_hardware.setFullSpeed(zone.id);
       if (!error)
-        m_runtime[zone.id].duty = 100;
+        m_runtime[zone.id].duty = ThermalDomain::FanCurvePolicy::kFullDuty;
     } else if (mode == Mode::CustomCurve && zone.customCurve) {
       // 切换模式时直接应用曲线目标，避免沿用满速模式的降速等待。
       m_runtime[zone.id] = {};
@@ -181,7 +181,7 @@ ControlResult FanControl::applyZoneCurve(const ControlZone &zone, ControlTime no
 
   if (const auto error = m_hardware.setDuty(zone.id, *decision.duty))
     return error;
-  if (runtime.duty < 0)
+  if (runtime.duty == ThermalDomain::kUnknownDuty)
     runtime.decreaseSince = now;
   runtime.duty = *decision.duty;
   runtime.lastWrite = now;
@@ -192,7 +192,7 @@ ControlResult FanControl::applySafetyDuty(const ControlZone &zone) {
   const auto error = zone.fullSpeed ? m_hardware.setFullSpeed(zone.id)
                                    : m_hardware.setDuty(zone.id, zone.limits.maximumDuty);
   if (!error)
-    m_runtime[zone.id].duty = 100;
+    m_runtime[zone.id].duty = ThermalDomain::FanCurvePolicy::kFullDuty;
   return error;
 }
 

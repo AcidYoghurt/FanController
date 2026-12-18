@@ -1,3 +1,12 @@
+linux-thermal-control (0.5.13-7) unstable; urgency=medium
+
+  * Replace cross-layer duty sentinels with shared domain constants and
+    split FanService write operations into named steps.
+  * Split the daemon regression suite into FanControllerTest and
+    PlatformDetectionTest with shared test support.
+
+ -- Linux Thermal Control Maintainers <cfys-028@users.noreply.github.com>  Fri, 18 Dec 2026 10:00:00 +0800
+
 linux-thermal-control (0.5.13-6) unstable; urgency=medium
 
   * Restore firmware automatic fan control synchronously before the explicit

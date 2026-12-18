@@ -7,7 +7,7 @@ readonly build_dir="${project_root}/build/docker-release"
 readonly stage_dir="${project_root}/build/package-root"
 readonly dist_dir="${project_root}/dist"
 readonly package_name="linux-thermal-control"
-package_version="${RELEASE_VERSION:-0.5.13-6}"
+package_version="${RELEASE_VERSION:-0.5.13-7}"
 if [[ ! "${package_version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9]+)?$ ]]; then
   printf 'Invalid RELEASE_VERSION: %s\n' "${package_version}" >&2
   exit 2
